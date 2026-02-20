@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OneStop - Credit Rebuilt For Her</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --saffron: #E8631A;
+      --saffron-light: #F4884A;
+      --gold: #D4A017;
+      --gold-light: #F0C040;
+      --cream: #FDF6EC;
+      --deep: #1A0F05;
+      --dark: #2D1A08;
+      --muted: #9B7560;
+      --border: #3C2410;
+      --forest: #2D7A4F;
+      --forest-light: #4CAF7D;
+      --alert: #C0392B;
+    }
+
+    body {
+      background-color: var(--deep);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-mono {
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* Custom Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(142, 31, 47, 0.7);
+      }
+
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 20px rgba(142, 31, 47, 0);
+      }
+
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(142, 31, 47, 0);
+      }
+    }
+
+    .animate-pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes wave {
+      0% {
+        height: 10%;
+      }
+
+      100% {
+        height: 100%;
+      }
+    }
+
+    .animate-wave {
+      animation: wave 1.2s ease-in-out infinite alternate;
+    }
+
+    /* Hide scrollbars but allow scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            garnet: '#8E1F2F',
+            cashmere: '#E2D1C3',
+            silk: '#F7F3F0',
+            mahogany: '#0F090A',
+            dark: '#1A1112',
+            muted: '#9E8E8E',
+            border: '#2D1D1F',
+            velvet: '#2D5A27',
+            crimson: '#B22222',
+          },
+          boxShadow: {
+            'garnet': '0 8px 24px rgba(142,31,47,0.3)',
+            'cashmere': '0 8px 24px rgba(226,209,195,0.2)',
+            'mahogany': '0 20px 60px rgba(15,9,10,0.6)',
+          },
+          borderRadius: {
+            'input': '8px',
+            'card': '14px',
+            'panel': '20px',
+            'button': '50px',
+          }
+        }
+      }
+    }
+  </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.575.0",
+    "zustand": "https://esm.sh/zustand@^5.0.11"
+  }
+}
+</script>
+  <link rel="stylesheet" href="/index.css">
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>

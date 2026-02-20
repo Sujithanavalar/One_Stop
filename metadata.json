@@ -1,0 +1,7 @@
+{
+  "name": "OneStop",
+  "description": "Financial literacy and credit readiness evaluator for women in India's unorganized workforce.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
