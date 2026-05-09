@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAppStore } from './store/useAppStore';
@@ -21,10 +20,10 @@ import CreditJourney from './pages/CreditJourney';
 import PrivacySettings from './pages/PrivacySettings';
 import Register from './pages/Register';
 import SplashScreen from './components/layout/SplashScreen';
+import VoiceAssistant from './components/VoiceAssistant';
 
-// Auth guard wrapper — redirects to /register if not authenticated
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const { isAuthenticated } = useAppStore();
   if (!isAuthenticated) return <Navigate to="/register" replace />;
   return <>{children}</>;
 };
@@ -44,18 +43,16 @@ const App: React.FC = () => {
       <div className="max-w-[500px] mx-auto min-h-screen bg-deep shadow-2xl overflow-x-hidden relative">
         {showSplash && <SplashScreen />}
         <Routes>
-          {/* Public route */}
           <Route path="/register" element={<Register />} />
 
-          {/* Protected routes */}
-          <Route path="/" element={<ProtectedRoute><Language /></ProtectedRoute>} />
+          <Route path="/" element={<Language />} />
+          <Route path="/language" element={<Language />} />
           <Route path="/landing" element={<ProtectedRoute><Landing /></ProtectedRoute>} />
           <Route path="/profile-form" element={<ProtectedRoute><ProfileForm /></ProtectedRoute>} />
           <Route path="/profile-confirm" element={<ProtectedRoute><ProfileConfirm /></ProtectedRoute>} />
           <Route path="/score-dashboard" element={<ProtectedRoute><ScoreDashboard /></ProtectedRoute>} />
           <Route path="/schemes" element={<ProtectedRoute><Schemes /></ProtectedRoute>} />
           <Route path="/schemes/:schemeId" element={<ProtectedRoute><GapAnalyzer /></ProtectedRoute>} />
-          <Route path="/gap-analysis/:schemeId" element={<ProtectedRoute><GapAnalyzer /></ProtectedRoute>} />
           <Route path="/service-centers" element={<ProtectedRoute><Centers /></ProtectedRoute>} />
           <Route path="/simulator" element={<ProtectedRoute><Simulator /></ProtectedRoute>} />
           <Route path="/calculator" element={<ProtectedRoute><Calculator /></ProtectedRoute>} />
@@ -65,8 +62,10 @@ const App: React.FC = () => {
           <Route path="/credit-journey" element={<ProtectedRoute><CreditJourney /></ProtectedRoute>} />
           <Route path="/income-smoother" element={<ProtectedRoute><IncomeSmoother /></ProtectedRoute>} />
           <Route path="/privacy-settings" element={<ProtectedRoute><PrivacySettings /></ProtectedRoute>} />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <VoiceAssistant />
       </div>
     </HashRouter>
   );

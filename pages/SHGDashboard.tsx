@@ -52,7 +52,7 @@ const SHGDashboard = () => {
 
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24 text-silk">
-            <TopBar title="Operator Mode" />
+            <TopBar title="Operator Mode" showBack={true} />
 
             <div className="px-6 py-6">
                 <div className="mb-8 animate-fade-up">

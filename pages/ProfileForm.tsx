@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, PiggyBank, Shield, History, Zap } from 'lucide-react';
+import { User, PiggyBank, Shield, History, Zap, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
-
 const ChoiceGrid = ({ label, options, current, onSelect }: any) => (
     <div className="mb-10">
         <label className="block text-muted text-[10px] font-black mb-3 uppercase tracking-[0.2em]">{label}</label>
@@ -24,7 +23,6 @@ const ChoiceGrid = ({ label, options, current, onSelect }: any) => (
         </div>
     </div>
 );
-
 const InputField = ({ label, icon: Icon, type, value, onChange, unit }: any) => (
     <div className="mb-6 animate-fade-up">
         <label className="block text-muted text-[10px] font-black mb-2 uppercase tracking-[0.2em]">{label}</label>
@@ -48,7 +46,6 @@ const InputField = ({ label, icon: Icon, type, value, onChange, unit }: any) => 
         </div>
     </div>
 );
-
 const ProfileForm = () => {
     const navigate = useNavigate();
     const { profile, setProfile } = useAppStore();
@@ -85,7 +82,6 @@ const ProfileForm = () => {
         providedDocs: ['aadhaar', 'ration', 'shg_passbook'],
         createdAt: new Date().toISOString(),
     });
-
     const labelMap = {
         name: t('fullName'),
         workType: t('workType'),
@@ -93,18 +89,15 @@ const ProfileForm = () => {
         shgMonths: t('shgMembership'),
         chitFundCycles: t('chitFund'),
         informalDebt: t('informalDebt'),
-        gender: t('gender'),
         caste: t('caste'),
         locationType: t('locationType'),
         businessStatus: t('businessStatus'),
         incomeLevel: t('incomeLevel')
     };
-
     const handleSave = () => {
         setProfile(formData as any);
         navigate('/profile-confirm');
     };
-
     const docList = [
         { id: 'aadhaar', label: t('aadhaar') },
         { id: 'pan', label: t('pan') },
@@ -113,7 +106,6 @@ const ProfileForm = () => {
         { id: 'eshram', label: t('eshram') },
         { id: 'shg_passbook', label: t('shg_passbook') }
     ];
-
     const toggleDoc = (id: string) => {
         const docs = formData.providedDocs || [];
         if (docs.includes(id)) {
@@ -122,17 +114,14 @@ const ProfileForm = () => {
             setFormData({ ...formData, providedDocs: [...docs, id] });
         }
     };
-
     return (
         <div className="flex flex-col min-h-screen bg-mahogany">
             <TopBar title={t('adjustProfile')} />
-
             <div className="px-6 py-8">
                 <div className="mb-10 animate-fade-up">
                     <h2 className="text-2xl font-display font-black text-silk mb-2 brightness-110 tracking-tight">{t('adjustProfile')}</h2>
                     <p className="text-muted text-sm font-medium tracking-wide italic opacity-80">Refining your financial digital twin for scheme mapping.</p>
                 </div>
-
                 <div className="pb-40">
                     <InputField
                         label={labelMap.name}
@@ -141,21 +130,12 @@ const ProfileForm = () => {
                         value={formData.name}
                         onChange={(v: string) => setFormData({ ...formData, name: v })}
                     />
-
-                    <ChoiceGrid
-                        label={labelMap.gender}
-                        current={formData.gender}
-                        onSelect={(v: any) => setFormData({ ...formData, gender: v })}
-                        options={[{ id: 'female', label: t('female') }, { id: 'male', label: t('male') }, { id: 'other', label: t('other') }]}
-                    />
-
                     <ChoiceGrid
                         label={labelMap.locationType}
                         current={formData.locationType}
                         onSelect={(v: any) => setFormData({ ...formData, locationType: v })}
                         options={[{ id: 'urban', label: t('urban') }, { id: 'rural', label: t('rural') }]}
                     />
-
                     <ChoiceGrid
                         label={labelMap.caste}
                         current={formData.caste}
@@ -167,7 +147,6 @@ const ProfileForm = () => {
                             { id: 'obc', label: t('obc') }
                         ]}
                     />
-
                     <ChoiceGrid
                         label={labelMap.workType}
                         current={formData.workType}
@@ -179,7 +158,6 @@ const ProfileForm = () => {
                             { id: 'artisan', label: t('artisan') }
                         ]}
                     />
-
                     <InputField
                         label={labelMap.incomeLevel}
                         icon={PiggyBank}
@@ -188,7 +166,6 @@ const ProfileForm = () => {
                         value={formData.incomeLevel}
                         onChange={(v: any) => setFormData({ ...formData, incomeLevel: parseInt(v) })}
                     />
-
                     <ChoiceGrid
                         label={labelMap.businessStatus}
                         current={formData.businessStatus}
@@ -199,7 +176,6 @@ const ProfileForm = () => {
                             { id: 'existing', label: t('existing') }
                         ]}
                     />
-
                     {formData.businessStatus === 'existing' && (
                         <InputField
                             label={t('annualTurnover')}
@@ -210,9 +186,7 @@ const ProfileForm = () => {
                             onChange={(v: any) => setFormData({ ...formData, annualTurnover: parseInt(v) })}
                         />
                     )}
-
                     <div className="h-px bg-border my-8" />
-
                     <InputField
                         label={labelMap.weeklySavings}
                         icon={Shield}
@@ -221,7 +195,6 @@ const ProfileForm = () => {
                         value={formData.weeklySavings}
                         onChange={(v: any) => setFormData({ ...formData, weeklySavings: parseInt(v) })}
                     />
-
                     <div className="mb-10">
                         <label className="block text-muted text-[10px] font-black mb-3 uppercase tracking-[0.2em]">{t('providedDocs')}</label>
                         <div className="grid grid-cols-2 gap-3">
@@ -241,7 +214,6 @@ const ProfileForm = () => {
                     </div>
                 </div>
             </div>
-
             <div className="fixed bottom-0 left-0 right-0 p-6 bg-mahogany/80 backdrop-blur-xl border-t border-border z-20">
                 <button
                     onClick={handleSave}
@@ -253,5 +225,4 @@ const ProfileForm = () => {
         </div>
     );
 };
-
 export default ProfileForm;

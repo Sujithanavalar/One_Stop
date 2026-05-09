@@ -5,7 +5,6 @@ import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
 import { Language as LangType } from '../types';
-
 const languages: { id: LangType; native: string; label: string }[] = [
   { id: 'en', native: 'English', label: 'English' },
   { id: 'kn', native: 'ಕನ್ನಡ', label: 'Kannada' },
@@ -15,26 +14,31 @@ const languages: { id: LangType; native: string; label: string }[] = [
   { id: 'bn', native: 'বাংলা', label: 'Bengali' },
   { id: 'mr', native: 'मराठी', label: 'Marathi' },
 ];
-
 const Language = () => {
   const navigate = useNavigate();
-  const { language, setLanguage } = useAppStore();
+  const { language, setLanguage, isAuthenticated } = useAppStore();
   const { t } = useTranslation();
-
   const handleContinue = () => {
-    navigate('/profile-form');
-  };
+    const { profile } = useAppStore.getState();
+    if (isAuthenticated) {
+      if (!profile) {
+        navigate('/profile-form');
+      } else {
+        navigate('/landing');
+      }
+    } else {
 
+      navigate('/register');
+    }
+  };
   return (
     <div className="flex flex-col min-h-screen bg-mahogany">
       <TopBar title={t('chooseLanguage')} showBack={true} />
-
       <div className="flex-1 px-6 py-10">
         <div className="mb-12 animate-fade-up">
           <h2 className="text-3xl font-display font-black text-silk mb-2 brightness-110 tracking-tight">{t('chooseLanguage')}</h2>
           <p className="text-muted text-sm font-medium tracking-wide italic">Secure. Private. In your voice.</p>
         </div>
-
         <div className="grid grid-cols-2 gap-4">
           {languages.map((lang) => (
             <button
@@ -60,7 +64,6 @@ const Language = () => {
           ))}
         </div>
       </div>
-
       <div className="p-6 pb-12 animate-fade-up delay-200">
         <button
           onClick={handleContinue}
@@ -73,5 +76,4 @@ const Language = () => {
     </div>
   );
 };
-
 export default Language;

@@ -11,8 +11,9 @@ export type Caste = 'general' | 'sc' | 'st' | 'obc'
 export type BusinessStatus = 'new' | 'existing' | 'none'
 
 export interface AuthUser {
+  id: string
   phone: string
-  name: string
+  name?: string
   registeredAt: string
 }
 
@@ -129,7 +130,7 @@ export interface AppState {
   // Auth
   isAuthenticated: boolean
   authUser: AuthUser | null
-  registerUser: (phone: string, name: string) => void
+  registerUser: (name: string, phone: string) => Promise<void>
   logout: () => void
 
   language: Language

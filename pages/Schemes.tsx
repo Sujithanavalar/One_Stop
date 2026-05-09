@@ -52,7 +52,7 @@ const Schemes = () => {
 
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24">
-            <TopBar title={t('schemes')} />
+            <TopBar title={t('schemes')} showBack={true} />
 
             <div className="px-6 py-6 overflow-y-auto">
                 <div className="mb-8 animate-fade-up">

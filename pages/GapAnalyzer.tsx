@@ -15,24 +15,18 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
-
 const GapAnalyzer = () => {
     const { schemeId } = useParams();
     const navigate = useNavigate();
     const { schemes } = useAppStore();
     const { t } = useTranslation();
-
     const scheme = schemes.find(s => s.id === schemeId);
-
     if (!scheme) return null;
-
     const missingDocs = scheme.requirements.filter(r => !r.met);
     const completedDocs = scheme.requirements.filter(r => r.met);
-
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24">
-            <TopBar title="Gap Analysis" />
-
+            <TopBar title="Gap Analysis" showBack={true} />
             <div className="px-6 py-6">
                 <div className="mb-8 animate-fade-up">
                     <div className="flex items-center gap-3 mb-2">
@@ -46,8 +40,6 @@ const GapAnalyzer = () => {
                         Complete these steps to unlock this scheme.
                     </p>
                 </div>
-
-                {/* Completion Progress */}
                 <div className="bg-dark/40 border border-border p-5 rounded-card mb-8">
                     <div className="flex justify-between items-end mb-2">
                         <div className="text-[10px] font-black text-muted uppercase tracking-widest">Readiness Score</div>
@@ -60,7 +52,6 @@ const GapAnalyzer = () => {
                         />
                     </div>
                 </div>
-
                 <div className="space-y-6">
                     {missingDocs.map((req, idx) => (
                         <div
@@ -81,7 +72,6 @@ const GapAnalyzer = () => {
                                     </div>
                                 )}
                             </div>
-
                             <div className="space-y-4 mb-6">
                                 <div className="flex gap-3">
                                     <MapPin size={14} className="text-garnet shrink-0 mt-0.5" />
@@ -90,7 +80,6 @@ const GapAnalyzer = () => {
                                         <p className="text-[11px] text-silk/80 font-medium leading-relaxed">{req.howToGet}</p>
                                     </div>
                                 </div>
-
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="flex gap-3">
                                         <Clock size={14} className="text-silk shrink-0 mt-0.5 opacity-50" />
@@ -108,7 +97,6 @@ const GapAnalyzer = () => {
                                     </div>
                                 </div>
                             </div>
-
                             <button
                                 onClick={() => navigate('/service-centers')}
                                 className="w-full py-3 bg-mahogany border border-border rounded-lg text-silk font-black text-[9px] uppercase tracking-widest flex items-center justify-center gap-2 hover:border-garnet/30 transition-all"
@@ -117,7 +105,6 @@ const GapAnalyzer = () => {
                             </button>
                         </div>
                     ))}
-
                     {completedDocs.length > 0 && (
                         <div className="mt-10">
                             <h3 className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-4">Met Requirements</h3>
@@ -135,7 +122,6 @@ const GapAnalyzer = () => {
                     )}
                 </div>
             </div>
-
             <div className="fixed bottom-0 left-0 right-0 p-6 bg-mahogany/80 backdrop-blur-xl border-t border-border z-20">
                 <button
                     onClick={() => navigate('/schemes')}
@@ -147,5 +133,4 @@ const GapAnalyzer = () => {
         </div>
     );
 };
-
 export default GapAnalyzer;

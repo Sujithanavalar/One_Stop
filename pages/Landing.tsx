@@ -11,20 +11,20 @@ import {
   Zap
 } from 'lucide-react';
 
+
+
 const Landing = () => {
   const navigate = useNavigate();
   const setMode = useAppStore((state) => state.setMode);
   const { t } = useTranslation();
-
   const handleStart = (mode: 'individual' | 'group') => {
     setMode(mode);
     if (mode === 'group') {
       navigate('/shg-dashboard');
     } else {
-      navigate('/language');
+      navigate('/score-dashboard');
     }
   };
-
   return (
     <div className="flex flex-col min-h-screen bg-mahogany overflow-x-hidden">
       {/* Hero Section */}
@@ -37,11 +37,9 @@ const Landing = () => {
           </div>
           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-silk/60">OneStop Shakti</span>
         </div>
-
         <h1 className="text-4xl font-display font-black text-silk leading-[1.1] mb-6 animate-fade-up brightness-110">
           {t('tagline')}
         </h1>
-
         <div className="flex items-center gap-4 animate-fade-up delay-100">
           <div className="flex -space-x-3">
             {[1, 2, 3, 4].map((i) => (
@@ -55,7 +53,6 @@ const Landing = () => {
           </p>
         </div>
       </div>
-
       {/* Main Actions */}
       <div className="flex-1 px-6 space-y-5 animate-fade-up delay-200">
         <button
@@ -75,7 +72,6 @@ const Landing = () => {
             </div>
           </div>
         </button>
-
         <button
           onClick={() => handleStart('group')}
           className="w-full group relative overflow-hidden bg-dark/60 backdrop-blur-md border border-border p-8 rounded-panel transition-all active:scale-95 hover:border-garnet/30"
@@ -91,7 +87,6 @@ const Landing = () => {
           </div>
         </button>
       </div>
-
       {/* Trust Badges */}
       <div className="px-6 py-12 flex justify-around items-center opacity-40 grayscale animate-fade-up delay-300">
         <div className="flex flex-col items-center gap-1">
@@ -107,8 +102,9 @@ const Landing = () => {
           <span className="text-[8px] font-black uppercase tracking-[0.2em] text-silk">{t('private')}</span>
         </div>
       </div>
+
+
     </div>
   );
 };
-
 export default Landing;

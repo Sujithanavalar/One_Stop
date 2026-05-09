@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -14,37 +13,42 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
-
 const CreditJourney = () => {
     const navigate = useNavigate();
     const { score } = useAppStore();
     const { t } = useTranslation();
+    React.useEffect(() => {
+        if (!score) {
+            navigate('/score-dashboard');
+        }
+    }, [score, navigate]);
 
-    const currentScore = score?.total || 450;
+    if (!score) return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-mahogany">
+            <Zap size={40} className="text-garnet animate-pulse mb-4" />
+            <p className="text-silk font-bold">Loading Path...</p>
+        </div>
+    );
 
-    // Projection data
+    const currentScore = score.total;
     const projections = [
         { day: 0, score: currentScore, loan: 50000, label: 'Today', status: 'active' },
         { day: 30, score: currentScore + 45, loan: 150000, label: 'Mo 1', status: 'pending' },
         { day: 60, score: currentScore + 92, loan: 350000, label: 'Mo 2', status: 'pending' },
         { day: 90, score: currentScore + 140, loan: 1000000, label: 'Mo 3', status: 'pending' }
     ];
-
     const maxScore = 900;
     const padding = 40;
     const width = 400;
     const height = 200;
-
-    // Generate SVG path for the line
     const points = projections.map((p, i) => {
         const x = padding + (i * (width - padding * 2) / (projections.length - 1));
         const y = height - padding - ((p.score / maxScore) * (height - padding * 2));
         return `${x},${y}`;
     }).join(' ');
-
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24 text-silk">
-            <TopBar title="Credit Journey" />
+            <TopBar title="Credit Journey" showBack={true} />
 
             <div className="px-6 py-6 overflow-y-auto">
                 <div className="mb-8 animate-fade-up">
@@ -53,8 +57,6 @@ const CreditJourney = () => {
                         Visualizing your financial growth milestones.
                     </p>
                 </div>
-
-                {/* Projection Chart (Custom SVG) */}
                 <div className="bg-dark/40 border border-border p-6 rounded-card mb-8 animate-fade-up delay-100 overflow-hidden">
                     <div className="flex justify-between items-center mb-6">
                         <div className="text-[10px] font-black uppercase tracking-widest text-muted">90-Day Score Forecast</div>
@@ -77,8 +79,6 @@ const CreditJourney = () => {
                                     strokeWidth="1"
                                 />
                             ))}
-
-                            {/* The Curve */}
                             <polyline
                                 fill="none"
                                 stroke="url(#gradient)"
@@ -89,8 +89,6 @@ const CreditJourney = () => {
                                 className="animate-draw"
                                 style={{ strokeDasharray: 1000, strokeDashoffset: 1000 }}
                             />
-
-                            {/* Points */}
                             {projections.map((p, i) => {
                                 const x = padding + (i * (width - padding * 2) / (projections.length - 1));
                                 const y = height - padding - ((p.score / maxScore) * (height - padding * 2));
@@ -104,7 +102,6 @@ const CreditJourney = () => {
                                     </g>
                                 );
                             })}
-
                             <defs>
                                 <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
                                     <stop offset="0%" stopColor="#C41E3A" />
@@ -112,8 +109,6 @@ const CreditJourney = () => {
                                 </linearGradient>
                             </defs>
                         </svg>
-
-                        {/* X-Axis Labels */}
                         <div className="absolute bottom-0 left-0 right-0 flex justify-between px-10">
                             {projections.map((p, i) => (
                                 <span key={i} className="text-[8px] font-black uppercase text-muted tracking-widest">{p.label}</span>
@@ -121,11 +116,8 @@ const CreditJourney = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Milestone Cards */}
                 <div className="space-y-4 animate-fade-up delay-150">
                     <div className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-4">Upcoming Milestones</div>
-
                     {projections.slice(1).map((p, idx) => (
                         <div key={idx} className="bg-dark/40 border border-border p-5 rounded-card flex items-center justify-between group">
                             <div className="flex items-center gap-5">
@@ -147,7 +139,6 @@ const CreditJourney = () => {
                         </div>
                     ))}
                 </div>
-
                 <div className="mt-8 p-6 bg-garnet/5 border border-garnet/10 rounded-card animate-fade-up delay-200">
                     <div className="flex gap-4">
                         <Award size={24} className="text-garnet shrink-0" />
@@ -160,7 +151,6 @@ const CreditJourney = () => {
                     </div>
                 </div>
             </div>
-
             <style dangerouslySetInnerHTML={{
                 __html: `
         @keyframes draw {
@@ -170,7 +160,6 @@ const CreditJourney = () => {
           animation: draw 2s ease-out forwards;
         }
       `}} />
-
             <div className="fixed bottom-0 left-0 right-0 p-6 bg-mahogany/80 backdrop-blur-xl border-t border-border z-20">
                 <button
                     onClick={() => navigate(-1)}
@@ -182,5 +171,4 @@ const CreditJourney = () => {
         </div>
     );
 };
-
 export default CreditJourney;

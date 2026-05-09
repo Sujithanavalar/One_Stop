@@ -28,11 +28,17 @@ const Simulator = () => {
   const { profile, score, updateSlider } = useAppStore();
   const { t } = useTranslation();
 
+  React.useEffect(() => {
+    if (!profile || !score) {
+      navigate('/score-dashboard');
+    }
+  }, [profile, score, navigate]);
+
   if (!profile || !score) return null;
 
   return (
     <div className="flex flex-col min-h-screen bg-mahogany pb-24">
-      <TopBar title={t('simulator')} />
+      <TopBar title={t('simulator')} showBack={true} />
 
       <div className="sticky top-16 z-20 bg-mahogany/90 backdrop-blur-xl px-6 py-5 border-b border-border shadow-mahogany animate-fade-down">
         <div className="flex items-center justify-between">

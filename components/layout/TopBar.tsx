@@ -33,9 +33,12 @@ const TopBar: React.FC<TopBarProps> = ({ title, showBack = true }) => {
             <ChevronLeft size={24} className="text-silk group-hover:text-garnet transition-colors" />
           </button>
         )}
-        <h1 className="ml-2 text-lg font-display text-silk font-bold truncate tracking-tight">
+        <button
+          onClick={() => navigate('/landing')}
+          className="ml-2 text-lg font-display text-silk font-bold truncate tracking-tight hover:text-garnet transition-colors"
+        >
           {title}
-        </h1>
+        </button>
       </div>
       <div className="flex items-center gap-2">
         <button

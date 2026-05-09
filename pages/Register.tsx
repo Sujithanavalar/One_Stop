@@ -2,15 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
-import { Sparkles, Phone, ShieldCheck, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
-
-type Step = 'phone' | 'otp' | 'verifying' | 'done';
-
-const MOCK_OTP = '123456';
-
+import { Sparkles, Phone, ShieldCheck, ArrowRight, CheckCircle2, Loader2, User } from 'lucide-react';
+import { otpService } from '../services/otpService';
+type Step = 'info' | 'otp' | 'done';
 const OtpInputGroup = ({ otp, onChange }: { otp: string[]; onChange: (otp: string[]) => void }) => {
     const inputs = useRef<(HTMLInputElement | null)[]>([]);
-
     const handleChange = (index: number, value: string) => {
         if (!/^\d?$/.test(value)) return;
         const newOtp = [...otp];
@@ -20,13 +16,11 @@ const OtpInputGroup = ({ otp, onChange }: { otp: string[]; onChange: (otp: strin
             inputs.current[index + 1]?.focus();
         }
     };
-
     const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
         if (e.key === 'Backspace' && !otp[index] && index > 0) {
             inputs.current[index - 1]?.focus();
         }
     };
-
     const handlePaste = (e: React.ClipboardEvent) => {
         e.preventDefault();
         const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
@@ -38,7 +32,6 @@ const OtpInputGroup = ({ otp, onChange }: { otp: string[]; onChange: (otp: strin
         const focusIdx = Math.min(pasted.length, 5);
         inputs.current[focusIdx]?.focus();
     };
-
     return (
         <div className="flex gap-3 justify-center" onPaste={handlePaste}>
             {otp.map((digit, i) => (
@@ -59,69 +52,93 @@ const OtpInputGroup = ({ otp, onChange }: { otp: string[]; onChange: (otp: strin
         </div>
     );
 };
-
 const Register = () => {
     const navigate = useNavigate();
-    const { registerUser } = useAppStore();
+    const { registerUser, error: storeError, isLoading: storeLoading } = useAppStore();
     const { t } = useTranslation();
 
-    const [step, setStep] = useState<Step>('phone');
+    const [step, setStep] = useState<Step>('info');
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
     const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
     const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
     const [countdown, setCountdown] = useState(0);
-
     useEffect(() => {
         if (countdown > 0) {
             const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
             return () => clearTimeout(timer);
         }
     }, [countdown]);
-
-    const isPhoneValid = /^[6-9]\d{9}$/.test(phone);
+    useEffect(() => {
+        return () => {
+            otpService.clearRecaptcha();
+        };
+    }, []);
+    const isPhoneValid = /^\d{10}$/.test(phone);
     const isNameValid = name.trim().length >= 2;
     const otpValue = otp.join('');
-
-    const handleSendOtp = () => {
-        if (!isNameValid || !isPhoneValid) return;
+    const handleSendOtp = async () => {
         setError('');
-        setStep('otp');
-        setCountdown(30);
+        setIsLoading(true);
+        try {
+            const response = await otpService.sendOtp(phone);
+            if (response.success) {
+                setStep('otp');
+                setCountdown(30);
+            } else {
+                setError(response.message || 'Failed to send OTP');
+            }
+        } catch (err) {
+            setError('Something went wrong. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-    const handleVerifyOtp = () => {
-        if (otpValue.length !== 6) return;
+    const handleVerifyOtp = async () => {
+        if (otpValue.length !== 6) {
+            console.warn('OTP verification attempted with incomplete code:', otpValue.length);
+            return;
+        }
         setError('');
-        setStep('verifying');
-
-        setTimeout(() => {
-            if (otpValue === MOCK_OTP) {
+        setIsLoading(true);
+        try {
+            console.log('Verifying OTP for:', phone);
+            const isValid = await otpService.verifyOtp(phone, otpValue);
+            console.log('OTP Verification result:', isValid);
+            if (isValid) {
+                console.log('Registering user:', name);
+                await registerUser(name, phone);
+                console.log('Registration successful, moving to done step');
                 setStep('done');
-                registerUser(phone, name.trim());
-                setTimeout(() => navigate('/'), 1200);
+                console.log('Setting navigation timeout...');
+                setTimeout(() => {
+                    console.log('Navigating to /landing');
+                    navigate('/language');
+
+                }, 1200);
             } else {
-                setStep('otp');
-                setError('Invalid OTP. Try 123456');
+                setError('Invalid OTP. Please try again.');
                 setOtp(Array(6).fill(''));
             }
-        }, 1500);
+        } catch (err) {
+            console.error('Final Verification Error:', err);
+            setError('Verification failed. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
     };
-
     const handleResendOtp = () => {
         if (countdown > 0) return;
         setOtp(Array(6).fill(''));
         setError('');
-        setCountdown(30);
+        handleSendOtp();
     };
-
     return (
-        <div className="flex flex-col min-h-screen bg-mahogany overflow-hidden">
-            {/* Decorative background */}
+        <div className="flex flex-col min-h-screen bg-mahogany overflow-hidden relative">
             <div className="absolute top-0 right-0 w-80 h-80 bg-garnet/8 rounded-full blur-[120px] -mr-40 -mt-40" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-garnet/5 rounded-full blur-[100px] -ml-32 -mb-32" />
-
-            {/* Header */}
             <div className="relative pt-16 px-6 pb-8">
                 <div className="flex items-center gap-2 mb-6 animate-fade-up">
                     <div className="w-10 h-10 bg-garnet rounded-xl flex items-center justify-center shadow-lg shadow-garnet/30">
@@ -129,169 +146,167 @@ const Register = () => {
                     </div>
                     <div>
                         <span className="text-sm font-black text-silk tracking-tight">OneStop Shakti</span>
-                        <p className="text-[8px] font-bold uppercase tracking-[0.3em] text-muted">Credit Rebuilt For Her</p>
+                        <p className="text-[8px] font-bold uppercase tracking-[0.3em] text-muted">Empowering Women's Credit</p>
                     </div>
                 </div>
-
-                <h1 className="text-3xl font-display font-black text-silk leading-tight mb-2 animate-fade-up brightness-110">
-                    {step === 'done' ? 'Welcome!' : 'Get Started'}
-                </h1>
-                <p className="text-muted text-sm font-medium italic opacity-80 animate-fade-up">
-                    {step === 'phone' && 'Register with your phone number'}
-                    {step === 'otp' && 'Enter the OTP sent to your phone'}
-                    {step === 'verifying' && 'Verifying your identity...'}
-                    {step === 'done' && 'Your account has been created'}
-                </p>
+                <div className="h-20">
+                    <h1 className="text-3xl font-display font-black text-silk leading-tight mb-2 animate-fade-in brightness-110">
+                        {step === 'done' ? 'Welcome!' : 'Get Started'}
+                    </h1>
+                    <p className="text-muted text-sm font-medium italic opacity-80 animate-fade-in">
+                        {step === 'info' && 'Enter your details to begin'}
+                        {step === 'otp' && 'Type the 6-digit code sent to your phone'}
+                        {step === 'done' && 'Your secure account is ready!'}
+                    </p>
+                </div>
             </div>
 
             {/* Form Area */}
             <div className="flex-1 px-6 relative z-10">
+                {(error || storeError) && (
+                    <div className="mb-6 p-4 bg-garnet/10 border border-garnet/20 rounded-2xl animate-shake">
+                        <p className="text-garnet text-xs font-bold flex items-center gap-2 uppercase tracking-wider justify-center text-center">
+                            <ShieldCheck size={14} /> {error || storeError}
+                        </p>
+                    </div>
+                )}
 
-                {/* Step 1: Name + Phone */}
-                {step === 'phone' && (
-                    <div className="space-y-6 animate-fade-up">
-                        {/* Name Input */}
-                        <div>
-                            <label className="block text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-3">
-                                Your Name
-                            </label>
-                            <input
-                                type="text"
-                                value={name}
-                                onChange={e => setName(e.target.value)}
-                                placeholder="Enter your full name"
-                                className="w-full bg-dark/50 border-2 border-border rounded-xl py-4 px-5 text-silk font-bold text-base focus:border-garnet focus:ring-1 focus:ring-garnet/30 outline-none transition-all placeholder:text-muted/30"
-                            />
-                        </div>
-
-                        {/* Phone Input */}
-                        <div>
-                            <label className="block text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-3">
-                                Phone Number
-                            </label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Phone size={18} className="text-garnet/70" />
+                {step === 'info' && (
+                    <div className="space-y-7 animate-fade-up">
+                        <div className="space-y-6">
+                            {/* Name Input */}
+                            <div className="group transition-all duration-300">
+                                <label className="block text-[10px] font-black text-muted/60 uppercase tracking-[0.2em] mb-2.5 ml-1 transition-colors group-focus-within:text-garnet">
+                                    Full Name
+                                </label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-garnet/50">
+                                        <User size={20} />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        value={name}
+                                        onChange={e => setName(e.target.value)}
+                                        placeholder="e.g. Kamala Devi"
+                                        className="w-full bg-dark/40 border-2 border-border/40 rounded-2xl py-5 pl-16 pr-6 text-silk font-bold text-lg focus:border-garnet/60 focus:bg-dark/60 focus:ring-4 focus:ring-garnet/10 outline-none transition-all placeholder:text-muted/20"
+                                    />
                                 </div>
-                                <div className="absolute inset-y-0 left-12 flex items-center pointer-events-none">
-                                    <span className="text-silk/50 font-bold text-sm">+91</span>
-                                </div>
-                                <input
-                                    type="tel"
-                                    inputMode="numeric"
-                                    maxLength={10}
-                                    value={phone}
-                                    onChange={e => setPhone(e.target.value.replace(/\D/g, ''))}
-                                    placeholder="9876543210"
-                                    className="w-full bg-dark/50 border-2 border-border rounded-xl py-4 pl-24 pr-5 text-silk font-bold text-base focus:border-garnet focus:ring-1 focus:ring-garnet/30 outline-none transition-all placeholder:text-muted/30 tracking-widest"
-                                />
                             </div>
-                            {phone.length > 0 && !isPhoneValid && (
-                                <p className="text-garnet text-[10px] font-bold mt-2 uppercase tracking-wider">
-                                    Enter valid 10-digit mobile number
-                                </p>
-                            )}
+
+                            {/* Phone Input */}
+                            <div className="group transition-all duration-300">
+                                <label className="block text-[10px] font-black text-muted/60 uppercase tracking-[0.2em] mb-2.5 ml-1 transition-colors group-focus-within:text-garnet">
+                                    Mobile Number
+                                </label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                                        <Phone size={20} className="text-garnet/50" />
+                                    </div>
+                                    <div className="absolute inset-y-0 left-16 flex items-center pointer-events-none">
+                                        <span className="text-silk/30 font-black text-sm pr-3 border-r border-border/30">+91</span>
+                                    </div>
+                                    <input
+                                        type="tel"
+                                        inputMode="numeric"
+                                        maxLength={10}
+                                        value={phone}
+                                        onChange={e => setPhone(e.target.value.replace(/\D/g, ''))}
+                                        placeholder="90000 00000"
+                                        className="w-full bg-dark/40 border-2 border-border/40 rounded-2xl py-5 pl-28 pr-6 text-silk font-bold text-lg focus:border-garnet/60 focus:bg-dark/60 focus:ring-4 focus:ring-garnet/10 outline-none transition-all placeholder:text-muted/20 tracking-[0.1em]"
+                                    />
+                                </div>
+                            </div>
                         </div>
 
-                        {/* Info card */}
-                        <div className="bg-dark/30 border border-border/50 rounded-xl p-4 flex items-start gap-3">
-                            <ShieldCheck size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                            <p className="text-[10px] text-muted font-medium leading-relaxed">
-                                We'll send a one-time verification code. Your data stays private on your device.
-                                <br /><span className="text-garnet font-bold">Demo OTP: 123456</span>
+                        <div className="bg-dark/20 backdrop-blur-sm border border-border/30 rounded-2xl p-5 flex items-start gap-4 transition-all hover:bg-dark/30">
+                            <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                                <ShieldCheck size={20} className="text-emerald-500" />
+                            </div>
+                            <p className="text-[11px] text-muted font-bold leading-relaxed pt-0.5">
+                                Your information is encrypted and secure. We use bank-grade security for your data protection.
                             </p>
                         </div>
 
-                        {/* Send OTP Button */}
                         <button
                             onClick={handleSendOtp}
-                            disabled={!isPhoneValid || !isNameValid}
-                            className={`w-full py-5 rounded-xl font-black text-base uppercase tracking-widest flex items-center justify-center gap-3 transition-all duration-300 active:scale-95
-                ${isPhoneValid && isNameValid
-                                    ? 'bg-garnet text-silk shadow-lg shadow-garnet/30'
-                                    : 'bg-dark/40 text-muted/40 border border-border cursor-not-allowed'
+                            disabled={!isPhoneValid || !isNameValid || isLoading}
+                            className={`w-full py-5 rounded-2xl font-black text-base uppercase tracking-[0.2em] flex items-center justify-center gap-3 transition-all duration-500 active:scale-95 group
+                ${(isPhoneValid && isNameValid && !isLoading)
+                                    ? 'bg-garnet text-silk shadow-2xl shadow-garnet/30 hover:brightness-110'
+                                    : 'bg-dark/20 text-muted/30 border border-border/30 cursor-not-allowed opacity-50'
                                 }`}
                         >
-                            Send OTP <ArrowRight size={20} />
+                            {isLoading ? (
+                                <Loader2 size={24} className="animate-spin" />
+                            ) : (
+                                <>Secure OTP <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" /></>
+                            )}
                         </button>
                     </div>
                 )}
 
-                {/* Step 2: OTP Entry */}
                 {step === 'otp' && (
-                    <div className="space-y-8 animate-fade-up">
+                    <div className="space-y-10 animate-fade-up">
                         <div className="text-center">
-                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-dark/40 rounded-full border border-border mb-6">
+                            <div className="inline-flex items-center gap-3 px-6 py-3 bg-dark/40 backdrop-blur-md rounded-full border border-border/30 mb-2">
                                 <Phone size={14} className="text-garnet" />
-                                <span className="text-silk font-bold text-sm">+91 {phone}</span>
-                                <button onClick={() => setStep('phone')} className="text-garnet text-[9px] font-black uppercase tracking-wider ml-2 hover:text-silk transition-colors">
-                                    Edit
+                                <span className="text-silk font-bold text-sm tracking-widest">+91 {phone}</span>
+                                <button onClick={() => setStep('info')} className="text-garnet text-[9px] font-black uppercase tracking-widest ml-2 hover:text-silk transition-colors">
+                                    Change
                                 </button>
                             </div>
+                            <p className="text-muted text-[10px] font-bold uppercase tracking-widest mt-2 animate-pulse">Waiting for code...</p>
                         </div>
 
                         <OtpInputGroup otp={otp} onChange={setOtp} />
 
-                        {error && (
-                            <div className="text-center">
-                                <p className="text-garnet text-xs font-bold animate-fade-up">{error}</p>
-                            </div>
-                        )}
+                        <div className="space-y-4">
+                            <button
+                                onClick={handleVerifyOtp}
+                                disabled={otpValue.length !== 6 || isLoading || storeLoading}
+                                className={`w-full py-5 rounded-2xl font-black text-base uppercase tracking-[0.2em] flex items-center justify-center gap-3 transition-all duration-500 active:scale-95
+                    ${otpValue.length === 6 && !isLoading && !storeLoading
+                                        ? 'bg-garnet text-silk shadow-2xl shadow-garnet/30'
+                                        : 'bg-dark/20 text-muted/30 border border-border/30 cursor-not-allowed opacity-50'
+                                    }`}
+                            >
+                                {isLoading || storeLoading ? <Loader2 size={24} className="animate-spin" /> : <>Verify & Access <CheckCircle2 size={20} /></>}
+                            </button>
 
-                        <button
-                            onClick={handleVerifyOtp}
-                            disabled={otpValue.length !== 6}
-                            className={`w-full py-5 rounded-xl font-black text-base uppercase tracking-widest flex items-center justify-center gap-3 transition-all duration-300 active:scale-95
-                ${otpValue.length === 6
-                                    ? 'bg-garnet text-silk shadow-lg shadow-garnet/30'
-                                    : 'bg-dark/40 text-muted/40 border border-border cursor-not-allowed'
-                                }`}
-                        >
-                            Verify & Register <CheckCircle2 size={20} />
-                        </button>
-
-                        <div className="text-center">
                             <button
                                 onClick={handleResendOtp}
                                 disabled={countdown > 0}
-                                className={`text-[10px] font-black uppercase tracking-[0.2em] transition-colors
-                  ${countdown > 0 ? 'text-muted/40 cursor-not-allowed' : 'text-garnet hover:text-silk'}`}
+                                className={`w-full py-4 text-[10px] font-black uppercase tracking-[0.3em] transition-all rounded-xl
+                    ${countdown > 0 ? 'text-muted/20 cursor-not-allowed' : 'text-garnet hover:text-silk hover:bg-garnet/5'}`}
                             >
-                                {countdown > 0 ? `Resend OTP in ${countdown}s` : 'Resend OTP'}
+                                {countdown > 0 ? `Retry in ${countdown}s` : 'Resend Security Code'}
                             </button>
                         </div>
                     </div>
                 )}
 
-                {/* Step 3: Verifying */}
-                {step === 'verifying' && (
-                    <div className="flex flex-col items-center justify-center py-20 animate-fade-up">
-                        <div className="w-20 h-20 bg-dark/40 rounded-full flex items-center justify-center border border-border mb-6">
-                            <Loader2 size={36} className="text-garnet animate-spin" />
-                        </div>
-                        <h3 className="text-xl font-display font-black text-silk mb-2">Verifying OTP</h3>
-                        <p className="text-muted text-xs font-medium">Please wait...</p>
-                    </div>
-                )}
-
-                {/* Step 4: Success */}
                 {step === 'done' && (
                     <div className="flex flex-col items-center justify-center py-20 animate-fade-up">
-                        <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500/30 mb-6">
-                            <CheckCircle2 size={40} className="text-emerald-500" />
+                        <div className="relative mb-8">
+                            <div className="absolute inset-0 bg-emerald-500/20 blur-2xl rounded-full scale-150 animate-pulse" />
+                            <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center border-2 border-emerald-500/30 relative">
+                                <CheckCircle2 size={48} className="text-emerald-500" />
+                            </div>
                         </div>
-                        <h3 className="text-xl font-display font-black text-silk mb-2">Welcome, {name}!</h3>
-                        <p className="text-muted text-xs font-medium">Taking you to OneStop Shakti...</p>
+                        <h3 className="text-2xl font-display font-black text-silk mb-3 tracking-tight">Identity Verified</h3>
+                        <p className="text-muted text-xs font-bold uppercase tracking-widest opacity-60">Preparing your dashboard...</p>
                     </div>
                 )}
             </div>
 
-            {/* Footer */}
-            <div className="px-6 py-8 text-center">
-                <div className="inline-flex items-center text-[8px] font-black uppercase tracking-[0.2em] text-muted/50">
-                    <ShieldCheck size={10} className="mr-1" />
-                    Your data never leaves your device
+            {/* Footer / Info */}
+            <div className="px-6 py-12 text-center relative z-10">
+                <div className="inline-flex items-center text-[9px] font-black uppercase tracking-[0.3em] text-muted/40 bg-dark/20 px-4 py-2 rounded-full border border-border/10">
+                    <ShieldCheck size={12} className="mr-2 text-emerald-500/50" />
+                    Secure Bank-Grade Authentication
                 </div>
+                {/* Firebase recaptcha container */}
+                <div id="recaptcha-container" className="mt-4 flex justify-center opacity-50 scale-75"></div>
             </div>
         </div>
     );

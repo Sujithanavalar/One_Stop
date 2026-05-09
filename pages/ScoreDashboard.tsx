@@ -12,7 +12,8 @@ import {
   Zap,
   Layout,
   Landmark,
-  Calendar
+  Calendar,
+  Loader2
 } from 'lucide-react';
 
 const FeatureCard = ({ icon: Icon, title, desc, path, onNavigate }: any) => (
@@ -33,7 +34,21 @@ const ScoreDashboard = () => {
   const { profile, score } = useAppStore();
   const { t } = useTranslation();
 
-  if (!profile || !score) return null;
+  React.useEffect(() => {
+    if (!profile || !score) {
+      console.warn('[ScoreDashboard] Missing profile or score, redirecting to /profile-form');
+      navigate('/profile-form');
+    }
+  }, [profile, score, navigate]);
+
+  if (!profile || !score) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-mahogany p-6 text-center">
+        <Loader2 size={40} className="text-garnet animate-spin mb-4" />
+        <p className="text-silk font-bold">Setting up your dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-mahogany pb-24">
@@ -41,8 +56,21 @@ const ScoreDashboard = () => {
 
       <div className="px-6 py-6 overflow-y-auto">
         <div className="mb-6 animate-fade-up">
-          <p className="text-muted text-[10px] font-black uppercase tracking-[0.2em]">{t('namaste')}, {profile.name}</p>
-          <h2 className="text-2xl font-display font-black text-silk brightness-110">{t('shaktiScore')}</h2>
+          <div className="flex justify-between items-center mb-1">
+            <p className="text-muted text-[10px] font-black uppercase tracking-[0.2em]">{t('namaste')}, {profile.name}</p>
+            <button
+              onClick={() => navigate('/profile-form')}
+              className="text-[10px] font-black uppercase tracking-[0.2em] text-garnet hover:text-silk transition-colors"
+            >
+              Edit Profile
+            </button>
+          </div>
+          <button
+            onClick={() => navigate('/landing')}
+            className="text-2xl font-display font-black text-silk brightness-110 hover:text-garnet transition-colors text-left"
+          >
+            {t('shaktiScore')}
+          </button>
         </div>
 
         <ScoreGauge score={score.total} tier={score.tier} />

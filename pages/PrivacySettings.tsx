@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -16,32 +15,27 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
-
 const DataItem = ({ label, value }: { label: string, value: string }) => (
     <div className="flex justify-between items-center py-3 border-b border-border/30 last:border-0 text-xs">
         <span className="text-muted font-bold tracking-tight uppercase text-[9px]">{label}</span>
         <span className="text-silk font-mono opacity-80">{value}</span>
     </div>
 );
-
 const PrivacySettings = () => {
     const navigate = useNavigate();
     const { profile, reset } = useAppStore();
     const { t } = useTranslation();
     const [noSync, setNoSync] = useState(true);
-
     const handleDeleteData = () => {
         if (window.confirm("This will permanently delete your profile from this device. Are you sure?")) {
             reset();
             navigate('/');
         }
     };
-
     if (!profile) return null;
-
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24 text-silk">
-            <TopBar title="Privacy Dashboard" />
+            <TopBar title="Privacy Dashboard" showBack={true} />
 
             <div className="px-6 py-6 overflow-y-auto">
                 <div className="mb-8 animate-fade-up">
@@ -56,8 +50,6 @@ const PrivacySettings = () => {
                         OneStop is built with a privacy-first architecture.
                     </p>
                 </div>
-
-                {/* Security Status */}
                 <div className="grid grid-cols-2 gap-4 mb-8 animate-fade-up delay-100">
                     <div className="bg-dark/40 border border-border p-5 rounded-card flex flex-col items-center gap-4">
                         <div className="w-12 h-12 rounded-full bg-mahogany flex items-center justify-center border border-border">
@@ -78,8 +70,6 @@ const PrivacySettings = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Stored Data Mirror */}
                 <div className="bg-dark/40 border border-border p-6 rounded-card mb-8 animate-fade-up delay-150">
                     <div className="flex items-center gap-2 mb-6 text-muted">
                         <Database size={16} />
@@ -92,8 +82,6 @@ const PrivacySettings = () => {
                         <DataItem label="Storage Type" value="LocalStorage (Secure)" />
                     </div>
                 </div>
-
-                {/* Toggles */}
                 <div className="space-y-4 mb-8 animate-fade-up delay-200">
                     <div className="p-5 bg-mahogany/40 border border-border rounded-card flex items-center justify-between">
                         <div className="flex items-center gap-4">
@@ -111,8 +99,6 @@ const PrivacySettings = () => {
                         </button>
                     </div>
                 </div>
-
-                {/* Plain Language Explanation */}
                 <div className="p-6 bg-dark/20 border border-dashed border-border rounded-card mb-10 animate-fade-up delay-250">
                     <div className="flex items-start gap-4">
                         <Fingerprint size={24} className="text-silk shrink-0" />
@@ -124,8 +110,6 @@ const PrivacySettings = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Danger Zone */}
                 <div className="border-t border-border pt-8 animate-fade-up delay-300">
                     <button
                         onClick={handleDeleteData}
@@ -135,7 +119,6 @@ const PrivacySettings = () => {
                     </button>
                 </div>
             </div>
-
             <div className="fixed bottom-0 left-0 right-0 p-6 bg-mahogany/80 backdrop-blur-xl border-t border-border z-20">
                 <button
                     onClick={() => navigate(-1)}
@@ -147,5 +130,4 @@ const PrivacySettings = () => {
         </div>
     );
 };
-
 export default PrivacySettings;

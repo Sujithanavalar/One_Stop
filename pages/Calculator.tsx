@@ -4,32 +4,30 @@ import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
 import { AlertCircle, TrendingDown, ArrowRight, ShieldCheck, Wallet } from 'lucide-react';
-
 const Calculator = () => {
   const navigate = useNavigate();
   const { profile, score } = useAppStore();
   const { t } = useTranslation();
   const [amount, setAmount] = React.useState(10000);
   const [months, setMonths] = React.useState(12);
+  React.useEffect(() => {
+    if (!profile || !score) {
+      navigate('/score-dashboard');
+    }
+  }, [profile, score, navigate]);
 
   if (!profile || !score) return null;
-
-  // Monthly interest math (Simplified for demo)
-  const lRate = 0.60 / 12; // 60% APR
-  const sRate = 0.12 / 12; // 12% APR
-
+  const lRate = 0.60 / 12;
+  const sRate = 0.12 / 12;
   const moneyLenderTotal = amount + (amount * lRate * months);
   const mudraTotal = amount + (amount * sRate * months);
   const savings = moneyLenderTotal - mudraTotal;
-
   return (
     <div className="flex flex-col min-h-screen bg-mahogany">
-      <TopBar title={t('calculator')} />
-
+      <TopBar title={t('calculator')} showBack={true} />
       <div className="px-6 py-8">
         <h2 className="text-2xl font-display font-black text-silk mb-2 brightness-110 tracking-tight">Debt Trap Escape</h2>
         <p className="text-muted text-sm font-medium tracking-wide italic opacity-80 mb-8">Compare local lenders vs Shakti eligibility.</p>
-
         <div className="space-y-6 mb-10">
           <div className="bg-dark/40 border border-border p-6 rounded-card">
             <div className="flex justify-between items-center mb-6">
@@ -53,7 +51,6 @@ const Calculator = () => {
               onChange={(e) => setAmount(parseInt(e.target.value))}
               className="w-full h-1.5 bg-mahogany rounded-full appearance-none cursor-pointer accent-garnet mb-8"
             />
-
             <div className="flex justify-between items-center mb-4">
               <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted">Tenure (Months)</label>
               <div className="text-silk font-display font-black">{months} Mo</div>
@@ -118,5 +115,4 @@ const Calculator = () => {
     </div>
   );
 };
-
 export default Calculator;

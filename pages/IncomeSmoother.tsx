@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -13,9 +12,9 @@ import {
     HelpCircle,
     TrendingUp
 } from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../utils/translations';
 import TopBar from '../components/layout/TopBar';
-
 const ArchetypeCard = ({ title, active, icon: Icon }: any) => (
     <div className={`p-4 rounded-xl border transition-all duration-500 ${active ? 'bg-garnet/10 border-garnet/30 shadow-garnet/10' : 'bg-dark/20 border-border/30 opacity-40'}`}>
         <div className="flex items-center gap-3 mb-2">
@@ -31,39 +30,39 @@ const ArchetypeCard = ({ title, active, icon: Icon }: any) => (
         )}
     </div>
 );
-
 const IncomeSmoother = () => {
     const navigate = useNavigate();
+    const { score } = useAppStore();
     const { t } = useTranslation();
 
-    // 12 months of income data
+    React.useEffect(() => {
+        if (!score) {
+            navigate('/score-dashboard');
+        }
+    }, [score, navigate]);
+
+    if (!score) return null;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const [incomeData, setIncomeData] = useState<number[]>(new Array(12).fill(5000));
-
     const handleIncomeChange = (idx: number, val: number) => {
         const newData = [...incomeData];
         newData[idx] = val;
         setIncomeData(newData);
     };
-
     const getArchetype = () => {
         const max = Math.max(...incomeData);
         const min = Math.min(...incomeData);
         const avg = incomeData.reduce((a, b) => a + b, 0) / 12;
         const variance = max - min;
-
         if (variance > avg * 1.5) return 'Agricultural Seasonal';
         if (variance > avg * 0.8 && (incomeData[9] > avg || incomeData[10] > avg)) return 'Festival Artisan';
         if (variance < avg * 0.3) return 'Daily Wage Irregular';
         return 'Domestic Variable';
     };
-
     const archetype = getArchetype();
-
     return (
         <div className="flex flex-col min-h-screen bg-mahogany pb-24 text-silk">
-            <TopBar title="Income Smoother" />
-
+            <TopBar title="Income Smoother" showBack={true} />
             <div className="px-6 py-6 overflow-y-auto">
                 <div className="mb-8 animate-fade-up">
                     <h2 className="text-2xl font-display font-black brightness-110 tracking-tight">Seasonal Smoother</h2>
@@ -71,14 +70,11 @@ const IncomeSmoother = () => {
                         Map your 12-month income to unlock tailored credit terms.
                     </p>
                 </div>
-
-                {/* 12-Month Canvas */}
                 <div className="bg-dark/40 border border-border p-6 rounded-card mb-8 animate-fade-up delay-100">
                     <div className="flex justify-between items-end mb-6">
                         <div className="text-[10px] font-black uppercase tracking-widest text-muted">Income Canvas (Annual)</div>
                         <div className="text-xl font-display font-black text-emerald-400">₹{Math.round(incomeData.reduce((a, b) => a + b, 0))}</div>
                     </div>
-
                     <div className="flex items-end justify-between h-32 gap-1 mb-6">
                         {incomeData.map((val, idx) => {
                             const height = (val / 15000) * 100; // Assuming 15k is max for visual scale
@@ -105,7 +101,6 @@ const IncomeSmoother = () => {
                             );
                         })}
                     </div>
-
                     <div className="p-4 rounded-xl bg-mahogany/50 border border-border/50 flex items-center gap-3">
                         <TrendingUp size={16} className="text-garnet" />
                         <p className="text-[10px] font-medium leading-relaxed opacity-70 italic">
@@ -113,8 +108,6 @@ const IncomeSmoother = () => {
                         </p>
                     </div>
                 </div>
-
-                {/* Archetype Classification */}
                 <div className="mb-8 animate-fade-up delay-150">
                     <div className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-4">Earnings Archetype</div>
                     <div className="grid grid-cols-2 gap-4">
@@ -124,8 +117,6 @@ const IncomeSmoother = () => {
                         <ArchetypeCard title="Daily Wage Irregular" active={archetype === 'Daily Wage Irregular'} icon={Hammer} />
                     </div>
                 </div>
-
-                {/* Credit Impact */}
                 <div className="bg-silk/5 border border-silk/10 p-6 rounded-card animate-fade-up delay-200">
                     <h3 className="text-lg font-display font-black text-silk mb-3">Shakti Credit Impact</h3>
                     <div className="space-y-4">
@@ -143,7 +134,6 @@ const IncomeSmoother = () => {
                     </div>
                 </div>
             </div>
-
             <div className="fixed bottom-0 left-0 right-0 p-6 bg-mahogany/80 backdrop-blur-xl border-t border-border z-20">
                 <button
                     onClick={() => navigate('/score-dashboard')}
@@ -155,5 +145,4 @@ const IncomeSmoother = () => {
         </div>
     );
 };
-
 export default IncomeSmoother;

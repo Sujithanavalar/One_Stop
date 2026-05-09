@@ -1,31 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '../../utils/translations';
-
 interface ScoreGaugeProps {
   score: number;
   tier: string;
 }
-
 const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, tier }) => {
   const [displayScore, setDisplayScore] = useState(0);
   const { t } = useTranslation();
   const radius = 90;
   const circumference = Math.PI * radius;
   const offset = circumference - (displayScore / 100) * circumference;
-
   useEffect(() => {
+    console.log('[ScoreGauge] score prop changed:', score);
     const timeout = setTimeout(() => {
-      setDisplayScore(score);
+      setDisplayScore(score || 0);
     }, 300);
     return () => clearTimeout(timeout);
   }, [score]);
-
   return (
     <div className="relative flex flex-col items-center justify-center p-8 bg-gradient-to-b from-dark/50 to-transparent rounded-panel">
-      {/* Target Gauge SVG */}
       <div className="relative w-56 h-32 overflow-hidden">
         <svg className="w-full h-full transform -rotate-180" viewBox="0 0 100 50">
-          {/* Background Track */}
           <path
             d="M 10 50 A 40 40 0 0 1 90 50"
             fill="none"
@@ -33,7 +28,6 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, tier }) => {
             strokeWidth="10"
             strokeLinecap="round"
           />
-          {/* Progress Path */}
           <path
             d="M 10 50 A 40 40 0 0 1 90 50"
             fill="none"
@@ -51,15 +45,11 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, tier }) => {
             </linearGradient>
           </defs>
         </svg>
-
-        {/* Floating Indicator */}
         <div
           className="absolute bottom-0 left-[50%] w-0.5 h-10 bg-silk/80 transition-all duration-1000 ease-out origin-bottom"
           style={{ transform: `rotate(${(displayScore / 100) * 180 - 90}deg)` }}
         />
       </div>
-
-      {/* Center Value */}
       <div className="absolute top-[45%] text-center animate-fade-up">
         <div className="text-5xl font-display font-black text-silk drop-shadow-garnet">
           {score}
@@ -68,8 +58,6 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, tier }) => {
           {tier}
         </div>
       </div>
-
-      {/* Legend */}
       <div className="flex justify-between w-full mt-4 px-4 text-[9px] font-black uppercase tracking-widest text-muted/50">
         <span>{t('pragati')}</span>
         <span>{t('aasha')}</span>
@@ -78,5 +66,4 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, tier }) => {
     </div>
   );
 };
-
 export default ScoreGauge;
